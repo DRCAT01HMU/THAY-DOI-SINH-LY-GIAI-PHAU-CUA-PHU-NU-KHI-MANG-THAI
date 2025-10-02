@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc Nghiệm: Thay Đổi Sinh Lý Giải Phẫu Của Phụ Nữ Khi Mang Thai</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Light blue-gray background */
+        }
+        .watermark {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 2rem;
+            font-weight: 700;
+            color: rgba(0, 99, 178, 0.08);
+            transform: rotate(-15deg);
+            pointer-events: none;
+            z-index: 1000;
+            user-select: none;
+        }
+        .quiz-option.correct {
+            background-color: #d1fae5; /* Green 100 */
+            border-color: #10b981; /* Green 500 */
+            color: #065f46; /* Green 800 */
+        }
+        .quiz-option.incorrect {
+            background-color: #fee2e2; /* Red 100 */
+            border-color: #ef4444; /* Red 500 */
+            color: #991b1b; /* Red 800 */
+        }
+        .quiz-option.user-choice.incorrect {
+            position: relative;
+        }
+        .quiz-option.user-choice.incorrect::before {
+            content: '❌';
+            position: absolute;
+            left: -28px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+         .quiz-option.correct::after {
+            content: '✔';
+            font-weight: bold;
+            margin-left: auto;
+            color: #059669;
+        }
+
+        /* Custom radio button */
+        input[type="radio"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #0063b2;
+            border-radius: 50%;
+            outline: none;
+            transition: 0.2s;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        input[type="radio"]:checked {
+            background-color: #0063b2;
+            border: 4px solid #fff;
+            box-shadow: 0 0 0 2px #0063b2;
+        }
+        .quiz-option:hover {
+            background-color: #e0f2fe; /* Sky 100 */
+        }
+
+        /* Scrollbar styles */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0063b2;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #004a85;
+        }
+    </style>
+</head>
+<body class="antialiased text-gray-800">
+
+    <div class="watermark">TEAMDRCAT</div>
+
+    <div class="container mx-auto p-4 md:p-8 max-w-4xl">
+
+        <header class="text-center mb-8 bg-white p-6 rounded-xl shadow-md border-t-4 border-blue-600">
+            <div class="flex justify-center items-center gap-2 text-green-600 font-semibold mb-4 text-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                <span>ÔN TẬP CÙNG TEAMDRCAT</span>
+            </div>
+            <h1 class="text-2xl md:text-4xl font-bold text-blue-800">Trắc Nghiệm Y Khoa</h1>
+            <p class="text-md md:text-lg text-gray-600 mt-2">Chủ đề: Thay Đổi Sinh Lý Giải Phẫu Của Phụ Nữ Khi Mang Thai</p>
+        </header>
+
+        <main id="quiz-container" class="bg-white p-6 md:p-8 rounded-xl shadow-md">
+            
+            <div id="results-summary" class="hidden text-center mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <p id="score-text" class="text-xl font-semibold text-blue-700"></p>
+            </div>
+
+            <form id="quiz-form">
+                <div id="questions-wrapper" class="space-y-8">
+                    <!-- Questions will be injected here by JavaScript -->
+                </div>
+
+                <div class="mt-10 pt-6 border-t flex justify-center space-x-4">
+                    <button id="submit-btn" type="submit" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 transition-transform transform hover:scale-105">
+                        Nộp Bài
+                    </button>
+                    <button id="retry-btn" type="button" class="hidden bg-gray-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-300 transition-transform transform hover:scale-105">
+                        Làm Lại
+                    </button>
+                </div>
+            </form>
+        </main>
+
+        <footer class="text-center mt-8">
+            <p class="font-bold text-gray-700">DỮ LIỆU ĐƯỢC BIÊN SOẠN VÀ TỔNG HỢP BỞI TEAMDRCAT</p>
+        </footer>
+
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                "question": "Tử cung gần như hình cầu vào tuần thứ:",
+                "options": ["10 của thai kỳ.", "12 của thai kỳ.", "14 của thai kỳ.", "16 của thai kỳ.", "18 của thai kỳ."],
+                "answer": "12 của thai kỳ.",
+                "explanation": "Vào tuần thứ 12, tử cung to lên, vượt ra khỏi tiểu khung và có dạng hình cầu, có thể sờ thấy ngay trên khớp vệ."
+            },
+            {
+                "question": "Thể tích hồng cầu trong máu thai phụ tăng trung bình trong thai kỳ là:",
+                "options": ["150 ml.", "250 ml.", "350 ml.", "450 ml.", "550 ml."],
+                "answer": "450 ml.",
+                "explanation": "Để đáp ứng nhu cầu oxy tăng cao cho mẹ và thai, thể tích khối hồng cầu tăng khoảng 450ml. Tuy nhiên, thể tích huyết tương tăng nhiều hơn (khoảng 1250ml), dẫn đến hiện tượng pha loãng máu và thiếu máu sinh lý."
+            },
+            {
+                "question": "Khi có thai, cung lượng tim của thai phụ không tăng khi:",
+                "options": ["Thai phụ nằm nghiêng trái.", "Thai phụ nằm ngửa.", "Trong 3 tháng đầu.", "Trong 3 tháng giữa.", "Trong 3 tháng cuối."],
+                "answer": "Thai phụ nằm ngửa.",
+                "explanation": "Khi thai phụ nằm ngửa, tử cung lớn chèn ép vào tĩnh mạch chủ dưới, làm cản trở máu về tim, dẫn đến giảm cung lượng tim. Đây là hội chứng hạ huyết áp tư thế nằm ngửa."
+            },
+            {
+                "question": "Thay đổi hoạt động hệ tiết niệu của thai phụ trong thai kỳ, chọn câu SAI:",
+                "options": ["Tăng độ lọc cầu thận.", "Tăng độ thanh thải creatinin.", "Tăng lưu lượng máu tới thận.", "Tăng urea trong máu.", "Tăng áp lực trong bàng quang."],
+                "answer": "Tăng urea trong máu.",
+                "explanation": "Trong thai kỳ, lưu lượng máu đến thận và mức lọc cầu thận tăng lên đáng kể (khoảng 50%), làm tăng khả năng đào thải các chất như urea, creatinin. Do đó, nồng độ của chúng trong máu thường giảm."
+            },
+            {
+                "question": "Dấu hiệu Chadwick là:",
+                "options": ["Thay đổi màu sắc ở âm đạo.", "Tăng sắc tố da.", "Thay đổi trương lực tử cung.", "Ra huyết vị trí trứng làm tổ.", "Hệ thống tĩnh mạch quanh vú."],
+                "answer": "Thay đổi màu sắc ở âm đạo.",
+                "explanation": "Dấu hiệu Chadwick (hay dấu hiệu Jacquemier) là tình trạng niêm mạc âm đạo và cổ tử cung trở nên tím sẫm do sự gia tăng tuần hoàn và sung huyết dưới tác động của hormone estrogen."
+            },
+            {
+                "question": "Trong lúc có thai, cổ tử cung có thay đổi nào sau đây:",
+                "options": ["To hơn.", "Mềm hơn.", "Sậm màu hơn.", "Dịch nhầy cổ tử cung đục và đặc hơn.", "Tất cả đều đúng."],
+                "answer": "Tất cả đều đúng.",
+                "explanation": "Dưới tác động của nội tiết tố thai kỳ, cổ tử cung trải qua nhiều thay đổi: to hơn, mềm ra (dấu hiệu Goodell), sậm màu do sung huyết, và hình thành nút nhầy đặc, đục để bảo vệ buồng tử cung khỏi nhiễm trùng."
+            },
+            {
+                "question": "Ở một thai kỳ bình thường, khi BCTC = 20cm, tuổi thai tương đương:",
+                "options": ["20 tuần.", "22 tuần.", "24 tuần.", "26 tuần.", "28 tuần."],
+                "answer": "24 tuần.",
+                "explanation": "Có nhiều công thức ước tính tuổi thai dựa vào bề cao tử cung (BCTC). Một công thức phổ biến là: Tuổi thai (tuần) = (BCTC x 8) / 7. Với BCTC = 20cm, tuổi thai khoảng 22-24 tuần. Đáp án 24 tuần là hợp lý nhất."
+            },
+            {
+                "question": "Vào cuối thai kỳ, hoạt động hô hấp của thai phụ thường:",
+                "options": ["Thở chậm và sâu hơn.", "Thở chậm và nông hơn.", "Thở nhanh và sâu hơn.", "Thở nhanh và nông hơn.", "Không có sự thay đổi."],
+                "answer": "Thở nhanh và nông hơn.",
+                "explanation": "Tử cung lớn đẩy cơ hoành lên cao, làm giảm dung tích cặn của phổi. Để bù lại và đáp ứng nhu cầu oxy tăng cao, thai phụ có xu hướng thở nhanh và nông hơn."
+            },
+            {
+                "question": "Nói về đoạn dưới tử cung, chọn câu SAI:",
+                "options": ["Hình thành từ eo tử cung.", "Chỉ hình thành khi vào chuyển dạ thật sự.", "Có thể căng dãn thụ động.", "Chỉ có hai lớp cơ.", "Phúc mạc phủ trên đoạn dưới tử cung lỏng lẻo, dễ bóc tách."],
+                "answer": "Chỉ hình thành khi vào chuyển dạ thật sự.",
+                "explanation": "Đoạn dưới tử cung được hình thành từ eo tử cung và bắt đầu thành lập từ tam cá nguyệt thứ hai của thai kỳ, phát triển rõ rệt ở những tháng cuối và hoàn thiện trong chuyển dạ."
+            },
+            {
+                "question": "Triệu chứng nào không thuộc nhóm triệu chứng nghén ở đầu thai kỳ?",
+                "options": ["Tăng tiết nước bọt.", "Đau bụng từng cơn.", "Buồn nôn.", "Nôn.", "Thèm các món ăn lạ."],
+                "answer": "Đau bụng từng cơn.",
+                "explanation": "Các triệu chứng nghén thông thường bao gồm buồn nôn, nôn, tăng tiết nước bọt, thay đổi khẩu vị. Đau bụng từng cơn là một dấu hiệu bất thường, cần được thăm khám vì có thể liên quan đến dọa sẩy thai."
+            },
+            {
+                "question": "Khi có thai, số lượng bạch cầu trong máu thai phụ bình thường từ:",
+                "options": ["Bạch cầu từ 8.000 đến 16.000/mm3.", "Bạch cầu từ 6.000 đến 8.000/mm3.", "Bạch cầu dưới 6.000/mm3.", "Bạch cầu từ 8.000 đến 12.000/mm3.", "Bạch cầu trên 12.000/mm3."],
+                "answer": "Bạch cầu từ 8.000 đến 16.000/mm3.",
+                "explanation": "Trong thai kỳ, có hiện tượng tăng bạch cầu sinh lý, đặc biệt là bạch cầu đa nhân trung tính. Mức tăng có thể lên đến 16.000/mm3 mà không phải là dấu hiệu nhiễm trùng."
+            },
+            {
+                "question": "Dấu hiệu lâm sàng nghĩ tới có thai khi tuổi thai 8 - 10 tuần, NGOẠI TRỪ:",
+                "options": ["Dấu hiệu Chadwick (Jacquemier)", "Dấu hiệu Hegar", "Dấu hiệu Noble", "Dấu hiệu Piszkacsek", "Cổ tử hé mở lỗ ngoài."],
+                "answer": "Cổ tử hé mở lỗ ngoài.",
+                "explanation": "Cổ tử cung hé mở lỗ ngoài thường là dấu hiệu của người con rạ hoặc có thể là dấu hiệu của sẩy thai. Ở người con so, cổ tử cung thường đóng kín trong suốt thai kỳ."
+            },
+            {
+                "question": "hCG được tạo ra bởi:",
+                "options": ["Niêm mạc tử cung mang thai", "Buồng trứng của mẹ", "Rau thai (tế bào nuôi)", "Thận thai nhi", "Cơ quan sinh dục của thai nhi"],
+                "answer": "Rau thai (tế bào nuôi)",
+                "explanation": "hCG (Human Chorionic Gonadotropin) là một hormone đặc trưng của thai kỳ, được sản xuất bởi các hợp bào nuôi (syncytiotrophoblast) của rau thai ngay sau khi trứng làm tổ."
+            },
+            {
+                "question": "Có bao nhiều Steroid quan trọng do rau thai tiết ra trong thai kỳ?",
+                "options": ["1 loại", "2 loại", "3 loại", "4 loại", "Không có"],
+                "answer": "2 loại",
+                "explanation": "Hai loại hormone steroid quan trọng nhất do rau thai tiết ra với số lượng lớn là Estrogen và Progesterone, đóng vai trò chủ chốt trong việc duy trì và phát triển thai kỳ."
+            },
+            {
+                "question": "Cơ quan nào dưới đây của mẹ ít thay đổi về hình thái khi có thai?",
+                "options": ["Tử cung", "Buồng trứng", "Tuyến thượng thận", "Tuyến vú", "Tuyến yên"],
+                "answer": "Tuyến thượng thận",
+                "explanation": "Tử cung, buồng trứng, tuyến vú và tuyến yên đều có những thay đổi đáng kể về kích thước và chức năng trong thai kỳ. Tuyến thượng thận cũng tăng hoạt động nhưng thay đổi về hình thái (kích thước) là ít nhất."
+            },
+            {
+                "question": "Hạ Canxin máu trong thai kỳ có thể xảy ra do:",
+                "options": ["Ion canxi bị ức chế hoạt động", "Tuyến cận giáp trạng tăng hoạt động", "Tuyến cận giáp ở tình trạng thiểu năng", "Giảm tái hấp thu canxi", "Thiếu Vitamin D"],
+                "answer": "Tuyến cận giáp ở tình trạng thiểu năng",
+                "explanation": "Nhu cầu canxi của thai nhi rất lớn, được lấy từ mẹ. Nếu người mẹ không được cung cấp đủ canxi, tuyến cận giáp có thể bị suy giảm chức năng tương đối, dẫn đến hạ canxi máu và các triệu chứng như chuột rút."
+            },
+            {
+                "question": "Phúc mạc ở đoạn eo tử cung có tính chất:",
+                "options": ["Dính chặt vào cơ tử cung", "Dính sát vào thành bụng", "Lỏng lẻo, dễ bóc tách", "Dính vào bàng quang", "Dính vào sát cổ tử cung"],
+                "answer": "Lỏng lẻo, dễ bóc tách",
+                "explanation": "Phúc mạc bao phủ đoạn eo (sau này là đoạn dưới) tử cung có mối liên kết lỏng lẻo, dễ bóc tách. Đặc điểm này rất quan trọng trong phẫu thuật lấy thai, cho phép bác sĩ vào buồng tử cung mà ít gây tổn thương."
+            },
+            {
+                "question": "Dấu hiệu Hegar mô tả sự mềm hóa ở phần nào của tử cung trong 3 tháng đầu của thai kỳ:",
+                "options": ["Đáy tử cung", "Thân tử cung", "Eo tử cung", "Cổ tử cung", "Cổ và eo tử cung"],
+                "answer": "Eo tử cung",
+                "explanation": "Dấu hiệu Hegar là cảm giác eo tử cung mềm nhũn đến mức khi thăm khám bằng hai tay (một tay trong âm đạo, một tay trên bụng) có cảm giác thân và cổ tử cung gần như tách rời nhau. Dấu hiệu này rất đặc trưng cho thai kỳ sớm."
+            },
+            {
+                "question": "Chất nhầy cổ tử cung khi mang thai có tính chất:",
+                "options": ["Trong và loãng", "Đục và loãng", "Đục và đặc", "Trong và đặc", "Trong như mắt mèo"],
+                "answer": "Đục và đặc",
+                "explanation": "Dưới tác dụng của progesterone, các tuyến ở cổ tử cung tăng tiết một chất nhầy rất đặc, dai và đục, tạo thành một nút bịt kín ống cổ tử cung, ngăn không cho vi khuẩn từ âm đạo xâm nhập vào buồng tử cung."
+            },
+            {
+                "question": "Trong thai kỳ lưới tĩnh mạch Haller thấy được ở vị trí nào?",
+                "options": ["Mặt trong đùi", "Vùng quanh rốn", "Vùng tầng sinh môn", "Ở vú", "Vùng hạ vị"],
+                "answer": "Ở vú",
+                "explanation": "Lưới tĩnh mạch Haller là hệ thống tĩnh mạch dưới da ở vú nổi rõ lên do sự tăng tuần hoàn máu để chuẩn bị cho việc sản xuất sữa. Đây là một dấu hiệu thường thấy ở phụ nữ mang thai."
+            },
+            {
+                "question": "Tình trạng táo bón ở thai phụ khi có thai là do:",
+                "options": ["Ruột giảm nhu động", "Ruột giảm trương lực", "Ruột bị chèn ép", "Không rõ nguyên nhân", "Ruột giảm nhu động, trương lực và bị chèn ép"],
+                "answer": "Ruột giảm nhu động, trương lực và bị chèn ép",
+                "explanation": "Táo bón là vấn đề phổ biến trong thai kỳ do nhiều yếu tố: hormone progesterone làm giảm trương lực và nhu động ruột, tử cung lớn chèn ép vào ruột, và đôi khi do tác dụng phụ của viên sắt bổ sung."
+            },
+            {
+                "question": "Trọng lượng cơ thể của thai phụ tăng chủ yếu ở thời kỳ:",
+                "options": ["Ba tháng đầu thai kỳ", "Ba tháng giữa thai kỳ", "Ba tháng cuối thai kỳ", "Nửa đầu thai kỳ", "Nửa cuối thai kỳ"],
+                "answer": "Nửa cuối thai kỳ",
+                "explanation": "Trong 3 tháng đầu, thai phụ có thể tăng cân rất ít hoặc không tăng do nghén. Sự tăng cân chủ yếu diễn ra ở 3 tháng giữa và 3 tháng cuối, khi thai nhi, rau thai, nước ối và cơ thể mẹ phát triển nhanh chóng."
+            },
+            {
+                "question": "Xác định tỷ lệ tăng cân trung bình của người phụ nữ mang thai:",
+                "options": ["15%", "20%", "25%", "30%", "35%"],
+                "answer": "25%",
+                "explanation": "Mức tăng cân lý tưởng trong thai kỳ là khoảng 20-25% trọng lượng cơ thể trước khi mang thai. Ví dụ, một phụ nữ 50kg nên tăng khoảng 10-12.5kg."
+            },
+            {
+                "question": "Một phụ nữ chậm kinh 2 tuần, các dấu hiệu nghĩ đến có thai sau đều đúng, NGOẠI TRỪ:",
+                "options": ["Tăng 2-3kg", "Cương vú", "Buồn nôn", "Quầng vú thẫm mầu"],
+                "answer": "Tăng 2-3kg",
+                "explanation": "Chậm kinh 2 tuần tương đương với thai khoảng 6 tuần. Ở giai đoạn này, các dấu hiệu như cương vú, buồn nôn, sẫm màu quầng vú là phổ biến. Tuy nhiên, việc tăng 2-3kg là quá nhiều và thường không xảy ra sớm như vậy."
+            },
+            {
+                "question": "Chế độ dinh dưỡng của phụ nữ có thai cần bổ sung, chọn một câu SAI:",
+                "options": ["Ở tất cả phụ nữ có thai, cần bổ sung muối kali", "Ở tất cả phụ nữ có thai, cần bổ sung acid folic", "Ở tất cả phụ nữ có thai, cần bổ sung sắt", "Ở tất cả phụ nữ có thai, cần bổ sung Calcium"],
+                "answer": "Ở tất cả phụ nữ có thai, cần bổ sung muối kali",
+                "explanation": "Sắt, acid folic và canxi là những vi chất quan trọng cần được bổ sung trong thai kỳ để phòng ngừa thiếu máu, dị tật ống thần kinh và các vấn đề về xương. Kali thường được cung cấp đủ qua chế độ ăn uống và không cần bổ sung thường quy."
+            },
+            {
+                "question": "Trong thai kỳ, tử cung của người mẹ không thay đổi nhiều vào thời điểm nào?",
+                "options": ["Tháng thứ nhất", "Tháng thứ 3", "Tháng thứ 7", "Tháng thứ 9"],
+                "answer": "Tháng thứ nhất",
+                "explanation": "Trong tháng đầu tiên (4 tuần đầu), tử cung chỉ hơi lớn hơn một chút và vẫn nằm hoàn toàn trong tiểu khung. Sự thay đổi kích thước bắt đầu rõ rệt từ tháng thứ hai trở đi."
+            },
+            {
+                "question": "Thể Montgomery ở vú của thai phụ là do sự thay đổi:",
+                "options": ["Hệ thống tuần hoàn tĩnh mạch phụ ở tuyến vú", "Sự phì đại các tiểu thuỳ của tuyến vú", "Sự phì đại các ống dẫn của tuyến vú", "Sự phì đại các tuyến bã ở quầng vú"],
+                "answer": "Sự phì đại các tuyến bã ở quầng vú",
+                "explanation": "Các hạt Montgomery là những nốt nhỏ nổi lên trên quầng vú, thực chất là các tuyến bã nhờn bị phì đại. Chúng tiết ra chất dầu giúp bôi trơn và bảo vệ vùng núm vú."
+            },
+            {
+                "question": "Vị trí của đáy tử cung có thể sờ được khi có thai bình thường ở tháng thứ 5:",
+                "options": ["Không thể sờ thấy trên bụng", "Có thể sờ được ngay trên khớp vệ", "Có thể sờ được ở khoảng ngang rốn", "Có thể sờ được ở khoảng giữa rốn và xương ức"],
+                "answer": "Có thể sờ được ở khoảng ngang rốn",
+                "explanation": "Vào cuối tháng thứ 5 (khoảng 20-22 tuần), đáy tử cung thường phát triển đến ngang rốn."
+            },
+            {
+                "question": "Trong thai kỳ, âm đạo thai phụ có những thay đỏi sinh lý chọn một câu ĐÚNG nhất:",
+                "options": ["Có sự tăng sinh và cương tụ mạch máu ở âm đạo", "Thành âm đạo dầy lên", "Âm đạo mềm, dài hơn và dễ dãn", "Có tăng sinh, cương tụ mạch máu, thành âm đạo dày lên, Âm đạo trở nên mềm, dễ co giãn và dài hơn"],
+                "answer": "Có tăng sinh, cương tụ mạch máu, thành âm đạo dày lên, Âm đạo trở nên mềm, dễ co giãn và dài hơn",
+                "explanation": "Tất cả các thay đổi được liệt kê đều xảy ra ở âm đạo trong thai kỳ: tăng sinh mạch máu (gây dấu hiệu Chadwick), thành âm đạo dày lên, mềm và co giãn hơn để chuẩn bị cho cuộc sinh."
+            },
+            {
+                "question": "Vào những tháng cuối của thai kỳ, hô hấp của thai phụ thường có sự thay đổi:",
+                "options": ["Thở chậm và nông hơn", "Thở chậm và sâu hơn", "Thở nhanh và nông hơn", "Thở nhanh và sâu hơn"],
+                "answer": "Thở nhanh và nông hơn",
+                "explanation": "Do tử cung lớn chèn ép cơ hoành, làm hạn chế sự giãn nở của phổi. Để bù lại, thai phụ thường thở nhanh và nông hơn để đảm bảo cung cấp đủ oxy."
+            },
+            {
+                "question": "Tất cả các câu sau đây về thay đổi ở các cơ quan của người mẹ trong thai kỳ đều đúng, NGOẠI TRỪ:",
+                "options": ["Tuyến giáp hơi to", "Các khớp của xương chậu có thể mềm và dãn ra chút ít", "Nhu động niệu quản tăng", "Thở nông và nhanh hơn"],
+                "answer": "Nhu động niệu quản tăng",
+                "explanation": "Ngược lại, hormone progesterone gây giãn cơ trơn, làm giảm nhu động của niệu quản. Điều này làm cho nước tiểu bị ứ đọng, tăng nguy cơ nhiễm trùng đường tiết niệu."
+            },
+            {
+                "question": "Khối lượng tuần hoan ở phụ nữ mang thai bình thường có sự thay đổi:",
+                "options": ["Không thay đổi", "Tăng 10%", "Tăng 20%", "Tăng 40%"],
+                "answer": "Tăng 40%",
+                "explanation": "Thể tích máu của thai phụ tăng đáng kể, khoảng 30-50% (trung bình 40%) so với trước khi mang thai để đáp ứng nhu cầu của tử cung, rau thai và để dự trữ cho việc mất máu khi sinh."
+            },
+            {
+                "question": "Chọn câu ĐÚNG nhất về sự thay đổi của thai phụ:",
+                "options": ["Thường táo bón do nhu động ruột giảm", "Dễ bị viêm thận - bể thận do giảm nhu động niệu quản, dẫn lưu nước tiểu kém", "Có thể thay đổi tâm lý, cảm xúc", "Dễ bị táo bón, nhiễm trùng đường tiểu và thay đổi tâm lý"],
+                "answer": "Dễ bị táo bón, nhiễm trùng đường tiểu và thay đổi tâm lý",
+                "explanation": "Câu này tổng hợp các thay đổi phổ biến nhất trong thai kỳ: táo bón do giảm nhu động ruột, nguy cơ nhiễm trùng tiểu do ứ đọng nước tiểu và những thay đổi tâm sinh lý do biến động nội tiết."
+            },
+            {
+                "question": "Người mẹ bị thiếu máu khi có thai thường liên quan tới bệnh lý:",
+                "options": ["Thiếu sắt", "Bệnh hồng cầu liềm", "Thiếu acid Folic", "Bệnh tiêu hồng cầu"],
+                "answer": "Thiếu sắt",
+                "explanation": "Thiếu máu thiếu sắt là loại thiếu máu phổ biến nhất trong thai kỳ do nhu cầu sắt tăng cao để tạo hồng cầu cho cả mẹ và thai, trong khi lượng sắt cung cấp qua thức ăn thường không đủ."
+            },
+            {
+                "question": "Khi có thai, chuyển hoá cơ bản của mẹ có thể tăng 20%, nguyên nhân là:",
+                "options": ["Do sự phát triển của thai", "Hoạt động hô hấp tăng", "Tuyến giáp tăng hoạt động", "Tăng hoạt động của tuyến giáp, hệ hô hấp và nhu cầu phát triển của thai"],
+                "answer": "Tăng hoạt động của tuyến giáp, hệ hô hấp và nhu cầu phát triển của thai",
+                "explanation": "Chuyển hóa cơ bản tăng là do sự tổng hợp của nhiều yếu tố: nhu cầu năng lượng của thai nhi đang phát triển, sự gia tăng hoạt động của các cơ quan như tim, phổi, tuyến giáp của người mẹ."
+            },
+            {
+                "question": "Trong cả thai kỳ bình thường, cân nặng của mẹ tăng trung bình khoảng:",
+                "options": ["6 - 8kg", "8 - 10 kg", "10 - 12kg", "12 - 15 kg"],
+                "answer": "10 - 12kg",
+                "explanation": "Mức tăng cân khuyến cáo cho một phụ nữ có cân nặng bình thường trước khi mang thai là từ 10-12kg. Mức tăng này bao gồm trọng lượng của thai, rau, ối, tử cung, vú, máu và mỡ dự trữ."
+            },
+            {
+                "question": "Bệnh lý nào thai phụ thường bị nhất trong thời gian mang thai?",
+                "options": ["Thiếu máu do thiếu sắt", "Tăng huyết áp", "Bệnh tim", "Nhiễm trùng đường tiểu"],
+                "answer": "Thiếu máu do thiếu sắt",
+                "explanation": "Do nhu cầu sắt tăng vọt để phục vụ cho sự phát triển của thai và tăng khối lượng máu của mẹ, thiếu máu do thiếu sắt là tình trạng bệnh lý phổ biến nhất gặp ở phụ nữ mang thai."
+            },
+            {
+                "question": "Trong trường hợp không bị nôn nghén nặng, trọng lượng cơ thể mẹ 3 tháng đầu có thể thay đổi:",
+                "options": ["Tăng không quá 1,5kg", "Chỉ tăng khoảng 500gr", "Giảm chút ít so với trước khi thụ thai", "Không tăng"],
+                "answer": "Tăng không quá 1,5kg",
+                "explanation": "Trong tam cá nguyệt đầu tiên, sự tăng cân còn hạn chế do thai còn nhỏ và mẹ có thể bị nghén. Mức tăng khoảng 1 - 1.5kg được xem là bình thường."
+            },
+            {
+                "question": "Triệu chứng nào sau đây không thuộc hội chứng nôn nghén 3 tháng đầu:",
+                "options": ["Tăng tiết nước bọt", "Buồn nôn, nôn", "Tăng tiết dịch âm đạo", "Thèm các món ăn lạ"],
+                "answer": "Tăng tiết dịch âm đạo",
+                "explanation": "Tăng tiết dịch âm đạo (khí hư sinh lý) là một hiện tượng bình thường trong thai kỳ do tăng nội tiết tố, nhưng nó không được xếp vào nhóm triệu chứng của nôn nghén."
+            },
+            {
+                "question": "Estriol được sản xuất trong khi có thai phụ thuộc vào bà mẹ:",
+                "options": ["Đúng", "Sai"],
+                "answer": "Đúng",
+                "explanation": "Quá trình tổng hợp Estriol cần có tiền chất từ tuyến thượng thận của mẹ (DHEA-S)."
+            },
+            {
+                "question": "Estriol được sản xuất trong khi có thai phụ thuộc vào thai nhi.",
+                "options": ["Đúng", "Sai"],
+                "answer": "Đúng",
+                "explanation": "Gan và tuyến thượng thận của thai nhi đóng vai trò quan trọng trong việc chuyển hóa tiền chất để tạo thành Estriol."
+            },
+            {
+                "question": "Estriol được sản xuất trong khi có thai phụ thuộc vào rau thai:",
+                "options": ["Đúng", "Sai"],
+                "answer": "Đúng",
+                "explanation": "Rau thai là nơi cuối cùng thực hiện quá trình thơm hóa để chuyển các tiền chất thành Estriol và tiết vào máu mẹ."
+            },
+            {
+                "question": "Estriol được sản xuất trong khi có thai phụ thuộc vào nước ối:",
+                "options": ["Đúng", "Sai"],
+                "answer": "Sai",
+                "explanation": "Nước ối không tham gia vào quá trình sản xuất Estriol. Nồng độ Estriol được đo trong máu hoặc nước tiểu của mẹ."
+            },
+            {
+                "question": "Estriol được sản xuất trong khi có thai phụ thuộc vào dây rau:",
+                "options": ["Đúng", "Sai"],
+                "answer": "Sai",
+                "explanation": "Dây rốn là đường vận chuyển chất dinh dưỡng và chất thải, không trực tiếp tham gia vào quá trình tổng hợp Estriol."
+            },
+            {
+                "question": "Dấu hiệu Goodall là cổ tử cung mềm:",
+                "options": ["Đúng", "Sai"],
+                "answer": "Đúng",
+                "explanation": "Dấu hiệu Goodell là một trong những dấu hiệu sớm của thai kỳ, mô tả tình trạng cổ tử cung mềm ra như môi, thay vì chắc như sụn mũi ở trạng thái không mang thai."
+            },
+            {
+                "question": "Trong thai kỳ, nhịp tim của thai phụ tăng thêm trung bình:",
+                "options": ["0-5 nhịp/phút.", "5-10 nhịp/phút.", "10-15 nhịp/phút.", "15-20 nhịp/phút.", "20-25 nhịp/phút."],
+                "answer": "10-15 nhịp/phút.",
+                "explanation": "Để đáp ứng với việc tăng thể tích máu và cung lượng tim, nhịp tim của thai phụ thường tăng nhẹ, khoảng 10-15 nhịp mỗi phút so với bình thường."
+            },
+            {
+                "question": "Bệnh lý nào thai phụ hay gặp nhất trong thai kỳ:",
+                "options": ["Đái tháo nhạt.", "Nhiễm trùng tiết niệu.", "Suy tim.", "Cao huyết áp.", "Thiếu máu thiếu sắt."],
+                "answer": "Thiếu máu thiếu sắt.",
+                "explanation": "Như đã đề cập, nhu cầu sắt tăng cao trong khi chế độ ăn thường không đáp ứng đủ khiến thiếu máu thiếu sắt trở thành bệnh lý phổ biến nhất ở phụ nữ mang thai trên toàn thế giới."
+            },
+            {
+                "question": "Tình trạng đói kéo dài ở đầu thai kỳ do nôn nghén không ăn được có thể dẫn tới hậu quả:",
+                "options": ["Tăng đường huyết.", "Hiện diện ketone trong nước tiểu.", "Tăng estriol.", "Thai suy dinh dưỡng.", "Tăng tiết insulin."],
+                "answer": "Hiện diện ketone trong nước tiểu.",
+                "explanation": "Khi cơ thể không được cung cấp đủ glucose do nôn nghén, cơ thể sẽ chuyển sang đốt cháy mỡ để lấy năng lượng. Quá trình này tạo ra sản phẩm phụ là ceton (ketone), được thải qua nước tiểu."
+            },
+            {
+                "question": "Hệ thống Haller là:",
+                "options": ["Hệ thống các mạch máu ở bụng hình thành khi có thai.", "Hệ thống mạch máu thông nối cửa-chủ.", "Hệ tuần hoàn tĩnh mạch phụ ở vú khi có thai.", "Hệ tĩnh mạch trướng ở chi dưới khi có thai.", "Hệ thống tuần hoàn của thai nhi."],
+                "answer": "Hệ tuần hoàn tĩnh mạch phụ ở vú khi có thai.",
+                "explanation": "Lưới tĩnh mạch Haller là hệ thống các tĩnh mạch dưới da vú bị giãn và nổi rõ lên trong thai kỳ do sự gia tăng mạnh mẽ của dòng máu đến vú để chuẩn bị cho việc tiết sữa."
+            },
+            {
+                "question": "Thể tích trung bình của tử cung mang thai đủ tháng:",
+                "options": ["3 lít.", "4 lít.", "5 lít.", "6 lít.", "7 lít."],
+                "answer": "5 lít.",
+                "explanation": "Từ một cơ quan nhỏ có thể tích chỉ khoảng 10ml, tử cung phát triển mạnh mẽ để chứa thai, rau, ối và có thể đạt thể tích trung bình 5 lít (có thể lên đến 10 lít trong đa thai)."
+            },
+            {
+                "question": "Thay đổi huyết học trong thai kỳ, chọn câu SAI:",
+                "options": ["Dung tích hồng cầu (Hct) tăng.", "Bạch cầu tăng.", "Nồng độ Prothrombine tăng.", "Nồng độ fibrinogen tăng.", "Vận tốc máu lắng tăng."],
+                "answer": "Dung tích hồng cầu (Hct) tăng.",
+                "explanation": "Do thể tích huyết tương tăng nhiều hơn so với thể tích khối hồng cầu, máu bị pha loãng, dẫn đến Hematocrit (Hct) - tỷ lệ thể tích hồng cầu trên thể tích máu toàn phần - thực tế lại giảm."
+            },
+            {
+                "question": "Kích nhũ tố rau thai (HPL) có những tính chất sau đây, ngoại trừ:",
+                "options": ["Tăng phân huỷ lipid.", "Tăng nồng độ a xit béo tự do.", "Ức chế tạo glucose.", "Kích thích tăng hấp thụ glucose.", "Tăng nồng độ insilin trong huyết thanh ."],
+                "answer": "Kích thích tăng hấp thụ glucose.",
+                "explanation": "HPL (Human Placental Lactogen) có tác dụng kháng insulin, làm giảm sự hấp thu glucose của tế bào mẹ để ưu tiên cung cấp glucose cho thai. Nó không kích thích tăng hấp thụ glucose."
+            },
+            {
+                "question": "Thay đổi ở tuyến vú của thai phụ thường thấy, NGOẠI TRỪ:",
+                "options": ["Tuyến sữa và ống dẫn sữa phát triển làm vú to và căng lên.", "Người phụ nữ có cảm giác cương vú, núm vú tụt vào trong.", "Tuần hoàn tăng, tĩnh mạch phồng, núm vú to, quầng vú sẫm mầu.", "Hạt Montgomery nổi.", "Có thể ra sữa loãng khi nắn nhất là vào những tháng cuối."],
+                "answer": "Người phụ nữ có cảm giác cương vú, núm vú tụt vào trong.",
+                "explanation": "Ngược lại, trong thai kỳ, núm vú thường to ra và nhô ra ngoài rõ hơn để chuẩn bị cho việc em bé bú. Tụt núm vú là một tình trạng bất thường."
+            },
+            {
+                "question": "Hiện tượng tăng sắc tố khi có thai ở người mẹ gây ra các hiện tượng sau, ngoại trừ:",
+                "options": ["Tăng estrogen và progestron.", "Da lòng bàn tay sẫm mầu.", "rám má (mặt nạ thai nghén)", "Gây quầng vú sẫm mầu.", "Gây đọng sắc tố sẫm mầu ở rốn, đường trắng giữa, tầng sinh môn"],
+                "answer": "Tăng estrogen và progestron.",
+                "explanation": "Tăng estrogen và progesteron là NGUYÊN NHÂN gây ra hiện tượng tăng sắc tố, chứ không phải là HẬU QUẢ của nó. Các hiện tượng tăng sắc tố bao gồm nám má, sẫm màu quầng vú, đường nâu ở bụng..."
+            },
+            {
+                "question": "Nguyên nhân thiếu máu sinh lý khi có thai là:",
+                "options": ["Do phối hợp giữa tăng thể tích huyết tương và giảm thể tích hồng hồng cầu do pha loãng.", "Do tăng thể tích huyết tương và giữ nguyên thể tích khối hồng cầu.", "Do giảm thể tích khối hồng cầu, không tăng thể tích huyết tương.", "Do giảm nhẹ thể tích huyết tương, giảm mạnh thể tích khối hồng cầu.", "Do tăng thể tích khối hồng cầu và tăng thể tích huyết tương."],
+                "answer": "Do phối hợp giữa tăng thể tích huyết tương và giảm thể tích hồng hồng cầu do pha loãng.",
+                "explanation": "Đây là câu mô tả chính xác nhất. Thể tích huyết tương tăng nhiều (khoảng 50%) trong khi thể tích khối hồng cầu tăng ít hơn (khoảng 25-30%), dẫn đến nồng độ hemoglobin và hematocrit giảm."
+            },
+            {
+                "question": "Thời điểm sớm nhất sau khi thụ thai có thể phát hiện được hCG bằng các phương pháp định lượng, định tính thông thường:",
+                "options": ["1 tuần", "2 tuần", "3 tuần", "4 tuần", "5 tuần"],
+                "answer": "2 tuần",
+                "explanation": "hCG bắt đầu được sản xuất sau khi trứng làm tổ (khoảng ngày 6-12 sau thụ tinh) và nồng độ của nó tăng đủ cao để phát hiện được trong máu hoặc nước tiểu vào khoảng 2 tuần sau khi thụ thai (tương ứng với thời điểm chậm kinh)."
+            },
+            {
+                "question": "Lượng Progesteron và Estrogen trong máu thai phụ đạt mức cao nhất vào thời điểm:",
+                "options": ["Tháng thứ 5", "Tháng thứ 6", "Tháng thứ 7", "Tháng thứ 8", "Tháng thứ 9"],
+                "answer": "Tháng thứ 9",
+                "explanation": "Nồng độ của cả hai hormone steroid này tăng liên tục trong suốt thai kỳ và đạt đỉnh điểm vào những tuần cuối cùng trước khi sinh."
+            },
+            {
+                "question": "Từ sau tháng thứ 3 của thai kỳ Estrogen và Progesteron do cơ quan nào sản xuất:",
+                "options": ["Buồng trứng", "Niêm mạc tử cung", "Rau thai", "Thận", "Cả A và C"],
+                "answer": "Rau thai",
+                "explanation": "Trong khoảng 8-10 tuần đầu, hoàng thể ở buồng trứng sản xuất progesterone. Sau đó, rau thai phát triển và đảm nhận hoàn toàn vai trò này từ khoảng tuần thứ 12 trở đi."
+            },
+            {
+                "question": "Trong thai kỳ estrogen và Progesteron được cơ quan nào sản xuất ra là chính",
+                "options": ["Niêm mạc tử cung", "Buồng trứng", "Rau thai", "Thận", "Buồng trứng và rau thai"],
+                "answer": "Buồng trứng và rau thai",
+                "explanation": "Đây là một câu hỏi tổng quát. Buồng trứng (hoàng thể) là nguồn chính trong giai đoạn sớm, và rau thai là nguồn chính trong giai đoạn sau. Vì vậy, cả hai đều là cơ quan sản xuất chính ở các thời điểm khác nhau của thai kỳ."
+            },
+            {
+                "question": "Hàm lượng HPL (human placental Lactogen) tăng trong suốt thai kỳ phù hợp với sự phát triển của:",
+                "options": ["Bánh rau", "Niêm mạc tử cung", "Thận thai nhi", "Tử cung người mẹ", "Gan thai nhi"],
+                "answer": "Bánh rau",
+                "explanation": "Nồng độ HPL trong máu mẹ tỷ lệ thuận với khối lượng của bánh rau. Do đó, nó được dùng như một chỉ số đánh giá chức năng và sự phát triển của rau thai."
+            },
+            {
+                "question": "Xác định tác dụng nào dưới đây là của HPL:",
+                "options": ["Giữ muối và nước", "Tạo sữa và kháng insulin", "Làm chín muối cổ tử cung", "Làm cho tuyến vú phát triển", "Làm tăng thân nhiệt"],
+                "answer": "Tạo sữa và kháng insulin",
+                "explanation": "HPL có hai tác dụng chính: kích thích sự phát triển của tuyến vú để chuẩn bị tạo sữa, và gây ra tình trạng kháng insulin ở mẹ để đảm bảo cung cấp đủ glucose cho thai nhi."
+            },
+            {
+                "question": "Tuyến cận giáp của mẹ trong thai kỳ thường thiểu năng là do:",
+                "options": ["Tuyến giáp chèn ép", "Tuyến thượng thận tăng hoạt động", "Canxi được huy động cho thai", "Canxi không được cung cấp đủ cho mẹ", "Ion canxi bị ức chế hoạt động"],
+                "answer": "Canxi được huy động cho thai",
+                "explanation": "Nhu cầu canxi rất lớn của thai nhi được huy động từ mẹ. Nếu mẹ không bổ sung đủ canxi, cơ thể sẽ lấy từ xương, đồng thời tuyến cận giáp có thể bị suy giảm chức năng tương đối, dẫn đến nguy cơ hạ canxi máu."
+            },
+            {
+                "question": "Dấu hiệu Noble là do tử cung có thai trong 3 tháng đầu có hình:",
+                "options": ["Có hình trứng, cực nhỏ ở dưới, cực to ở trên", "Có hình dáng giống thai nhi bên trong", "Có hình trụ", "Có hình cầu, cực dưới phình to có thể sờ được qua túi cùng bên", "Có hình con quay"],
+                "answer": "Có hình cầu, cực dưới phình to có thể sờ được qua túi cùng bên",
+                "explanation": "Dấu hiệu Noble là khi thăm khám âm đạo, ta có thể sờ thấy tử cung hình cầu, to tròn và lấp đầy các túi cùng bên, khác với tử cung hình quả lê dẹt trước sau khi không mang thai."
+            },
+            {
+                "question": "Sau khi có thai, từ tháng thứ hai tử cung lớn dần, mỗi tháng sẽ lớn vào ổ bụng trên khớp vệ:",
+                "options": ["3cm", "4cm", "5cm", "6cm", "2cm"],
+                "answer": "4cm",
+                "explanation": "Trung bình, mỗi tháng (4 tuần), bề cao tử cung sẽ tăng thêm khoảng 4cm."
+            },
+            {
+                "question": "Các thớ cơ ở thân tử cung được xếp từ ngoài vào trong theo thứ tự:",
+                "options": ["Cơ đan, cơ vòng, cơ dọc", "Cơ vòng, cơ dọc, cơ đan", "Cơ dọc, cơ đan, cơ vòng", "Cơ đan, cơ dọc, cơ vòng", "Cơ vòng, cơ đan, cơ dọc"],
+                "answer": "Cơ dọc, cơ đan, cơ vòng",
+                "explanation": "Cơ tử cung có 3 lớp: lớp ngoài là cơ dọc, lớp giữa là cơ đan chéo (quan trọng nhất để cầm máu sau sinh), và lớp trong cùng là cơ vòng."
+            },
+            {
+                "question": "Phiến đồ âm đạo khi mang thai có chỉ số nhân đông:",
+                "options": ["Rất thấp", "Thấp", "Bình thường", "Tăng nhẹ", "Tăng cao"],
+                "answer": "Rất thấp",
+                "explanation": "Dưới tác dụng của progesterone, các tế bào bề mặt của niêm mạc âm đạo ít bị sừng hóa và bong ra, do đó chỉ số nhân đông (đánh giá mức độ estrogen) rất thấp."
+            },
+            {
+                "question": "Niêm mạc âm đạo có màu tím khi mang thai là do:",
+                "options": ["pH âm đạo thấp (axit)", "Chứa nhiều glycogen", "Dưới niêm mạc có nhiều tĩnh mạch giãn nở", "Dưới niêm mạc có ít tĩnh mạch", "Mạch máu dưới niêm mạc bị chèn ép do tử cung lớn"],
+                "answer": "Dưới niêm mạc có nhiều tĩnh mạch giãn nở",
+                "explanation": "Đây chính là cơ chế của dấu hiệu Chadwick. Sự gia tăng tuần hoàn máu và sung huyết làm các tĩnh mạch dưới niêm mạc giãn nở, khiến niêm mạc có màu tím đặc trưng."
+            },
+            {
+                "question": "Tốc độ lọc máu tại cầu thận của thai phụ trong thai kỳ:",
+                "options": ["Giảm 20%", "Bình thường", "Tăng 29%", "Tăng 50%", "Tất cả đều sai"],
+                "answer": "Tăng 50%",
+                "explanation": "Lưu lượng máu qua thận và mức lọc cầu thận (GFR) đều tăng lên khoảng 50% trong thai kỳ, giúp tăng cường khả năng đào thải chất cặn bã cho cả mẹ và thai."
+            },
+            {
+                "question": "Bề cao tử cung của thai phụ bình thường khi thai 28 tuần (tính từ ngày đầu KCC):",
+                "options": ["20 cm", "22 cm", "24 cm", "28 cm"],
+                "answer": "24 cm",
+                "explanation": "Theo công thức (Tuổi thai (tuần) x 7) / 8, khi thai 28 tuần, BCTC sẽ vào khoảng 24.5 cm. Do đó, 24 cm là đáp án gần đúng nhất."
+            },
+            {
+                "question": "Trong lúc có thai, bình thương người mẹ có thể thay đổi về chỉ số huyết học-sinh hóa sau, NGOẠI TRỪ:",
+                "options": ["Hồng cầu giảm nhẹ", "Tăng bạch cầu < 15.000 BC/ mm3", "Tăng creatinin", "Tăng tiểu cầu"],
+                "answer": "Tăng creatinin",
+                "explanation": "Do mức lọc cầu thận tăng, khả năng thanh thải creatinin tăng lên, dẫn đến nồng độ creatinin trong huyết thanh thực tế lại giảm so với trước khi mang thai."
+            },
+            {
+                "question": "Vào thời điểm nào của thai kỳ, hCG trong máu thai phụ đạt nồng độ cao nhất:",
+                "options": ["Lúc mới thụ thai", "Tuần thứ 8 - 10 của thai kỳ", "Tuần thứ 20 - 24", "Trước chuyển dạ"],
+                "answer": "Tuần thứ 8 - 10 của thai kỳ",
+                "explanation": "Nồng độ hCG tăng rất nhanh sau khi thụ thai, đạt đỉnh điểm vào khoảng tuần thứ 8-10, sau đó giảm dần và duy trì ở mức thấp hơn trong phần còn lại của thai kỳ."
+            },
+            {
+                "question": "Chức năng sinh lý của hCG là:",
+                "options": ["Kích thích giải phóng estrogen", "Duy trì hoàng thể thai nghén", "Duy trì hoạt động của bánh rau", "Ức chế tuyến yên"],
+                "answer": "Duy trì hoàng thể thai nghén",
+                "explanation": "Vai trò quan trọng nhất của hCG trong giai đoạn sớm là nuôi dưỡng và duy trì hoạt động của hoàng thể, giúp hoàng thể tiếp tục sản xuất progesterone cho đến khi rau thai đảm nhận được chức năng này."
+            },
+            {
+                "question": "Khi có thai, bề cao tử cung ≈ 28cm tương ứng với tuổi thai nào:",
+                "options": ["6 tháng rưỡi", "7 tháng", "7 tháng rưỡi", "8 tháng"],
+                "answer": "8 tháng",
+                "explanation": "Một cách ước tính nhanh là mỗi tháng BCTC tăng 4cm. Nếu tháng thứ 5 (20 tuần) BCTC ngang rốn (~20cm), thì 8 tháng (32 tuần) BCTC sẽ khoảng 28cm. (32 tuần tương đương 8 tháng)."
+            },
+            {
+                "question": "Các thành phần trong máu mẹ khi mang thai có sự thay đổi như thế nào?",
+                "options": ["Thể tích huyết tương tăng nhiều hơn so với sự tăng thể tích huyết cầu", "Thể tích huyết cầu tăng nhiều hơn so với sự tăng thể tích huyết tương", "Thể tích huyết tương tăng và thể tích huyết cầu không thay đổi", "Thể tích huyết cầu giảm và thể tích huyết tương không đổi"],
+                "answer": "Thể tích huyết tương tăng nhiều hơn so với sự tăng thể tích huyết cầu",
+                "explanation": "Đây là cơ chế chính của hiện tượng thiếu máu sinh lý hay pha loãng máu trong thai kỳ. Huyết tương tăng khoảng 50%, trong khi khối hồng cầu chỉ tăng khoảng 25-30%."
+            },
+            {
+                "question": "Hiện tượng đau lưng vào cuối thai kỳ của thai phụ thường do:",
+                "options": ["Tình trạng cong, ưỡn trước của cột sống", "Nhiễm trùng đường tiết niệu", "Đầu thai nhi chèn vào các hạch thần kinh ở vùng chậu", "Tình trạng táo bón của sản phụ"],
+                "answer": "Tình trạng cong, ưỡn trước của cột sống",
+                "explanation": "Để giữ thăng bằng với chiếc bụng ngày càng lớn, trọng tâm cơ thể thay đổi, cột sống thắt lưng có xu hướng ưỡn ra trước, gây căng cơ và đau lưng."
+            },
+            {
+                "question": "Tất cả các câu sau đây về thay đổi ở hệ tuần hoàn trong thai kỳ bình thường đều đúng, NGOẠI TRỪ:",
+                "options": ["Có tiếng thổi tâm thu cơ năng", "Khối lượng máu tăng 30 - 40%", "Có tiếng thổi tâm trương", "Huyết áp giảm nhẹ trong 3 tháng đầu là hiện tượng sinh lý"],
+                "answer": "Có tiếng thổi tâm trương",
+                "explanation": "Do tăng cung lượng tim và tình trạng pha loãng máu, có thể nghe thấy tiếng thổi tâm thu cơ năng (thường là 1/6 hoặc 2/6). Tiếng thổi tâm trương luôn là dấu hiệu bệnh lý."
+            },
+            {
+                "question": "Tất cả các câu sau đây về thay đổi các thành phần trong máu của thai phụ đều đúng, NGOẠI TRỪ:",
+                "options": ["Số lượng hồng cầu/ mm3 tăng", "Số lượng bạch cầu/ mm3 tăng", "Số lượng tiểu cầu tăng", "Nồng độ Fibrinogen tăng"],
+                "answer": "Số lượng hồng cầu/ mm3 tăng",
+                "explanation": "Mặc dù tổng số lượng hồng cầu trong cơ thể tăng, nhưng do hiện tượng pha loãng máu (huyết tương tăng nhiều hơn), nồng độ hồng cầu trên một đơn vị thể tích (số lượng/mm3) lại giảm."
+            },
+            {
+                "question": "Trong thai kỳ bình thường, 3 tháng giữa trung bình mỗi tuần trọng lượng thai phụ có thể tăng khoảng:",
+                "options": ["100g", "500g", "800g", "1000g"],
+                "answer": "500g",
+                "explanation": "Ba tháng giữa là giai đoạn thai phát triển nhanh và mẹ đã hết nghén, ăn uống tốt hơn. Mức tăng cân trung bình và hợp lý trong giai đoạn này là khoảng 0.4 - 0.5kg mỗi tuần."
+            },
+            {
+                "question": "Thời gian phát hiện sớm nhất beta hCG sau khi thụ tinh là từ ngày thứ ……(ngày thứ 4-5 sau khi làm tổ), sau khi thụ tinh hCG có thể phát hiện khi nồng độ trên 25 mIU/l bằng những xét nghiệm nhạy nhất.",
+                "options": ["Đúng"],
+                "answer": "Đúng",
+                "explanation": "Thông tin này là chính xác. Hợp bào nuôi bắt đầu tiết hCG ngay sau khi phôi làm tổ. Với các xét nghiệm beta hCG định lượng có độ nhạy cao, có thể phát hiện thai rất sớm."
+            },
+            {
+                "question": "Thay đổi kiềm toan ở máu mẹ trong thai kỳ:",
+                "options": ["Toan hô hấp nhẹ.", "Kiềm hô hấp nhẹ.", "Toan chuyển hoá nhẹ.", "Kiềm chuyển hoá nhẹ.", "Không thay đổi."],
+                "answer": "Kiềm hô hấp nhẹ.",
+                "explanation": "Progesterone kích thích trung tâm hô hấp, làm mẹ tăng thông khí (thở nhanh và sâu hơn một chút). Điều này làm thải nhiều CO2, dẫn đến giảm pCO2 trong máu và gây ra tình trạng kiềm hô hấp nhẹ, có bù trừ."
+            },
+            {
+                "question": "Thay đổi huyết học trong thai kỳ. Chọn câu SAI:",
+                "options": ["Tăng tuổi thọ trung bình của hồng cầu trong hệ tuần hoàn.", "Tăng nhẹ dung tích hồng cầu (Hct).", "Tăng sản nhẹ dòng hồng cầu.", "Tăng erythropoietin.", "Tốc độ máu lắng (VS) tăng nhẹ."],
+                "answer": "Tăng tuổi thọ trung bình của hồng cầu trong hệ tuần hoàn.",
+                "explanation": "Tuổi thọ trung bình của hồng cầu không thay đổi. Các thay đổi khác đều đúng: erythropoietin tăng để kích thích tủy xương tăng sản xuất hồng cầu, nhưng do pha loãng máu nên Hct giảm (chứ không tăng)."
+            },
+            {
+                "question": "Thay đổi hoạt động hệ hô hấp của thai phụ trong thai kỳ, chọn câu SAI:",
+                "options": ["Tăng dung tích sống (tidal volume).", "Tăng thể tích thông khí phút (minute ventilatory volume).", "Tăng trao đổi oxygen/phút (minute oxygen uptake).", "Tăng thể tích cặn chức năng (functional residual capacity).", "Tăng thể tích khí lưu thông."],
+                "answer": "Tăng thể tích cặn chức năng (functional residual capacity).",
+                "explanation": "Do cơ hoành bị đẩy lên cao, thể tích cặn chức năng (FRC - lượng khí còn lại trong phổi sau khi thở ra bình thường) thực tế lại giảm đi khoảng 20%."
+            },
+            {
+                "question": "Trong các phản ứng miễn dịch, hCG thường cho phản ứng chéo với chất nào sau đây:",
+                "options": ["LH.", "Thyroxin.", "Estrogen.", "Cortisone.", "Insulin."],
+                "answer": "LH.",
+                "explanation": "hCG có cấu trúc tiểu đơn vị alpha rất giống với LH (Luteinizing hormone), TSH và FSH. Do sự tương đồng này, chúng có thể gây phản ứng chéo trong một số xét nghiệm miễn dịch."
+            },
+            {
+                "question": "Nồng độ estriol trong máu thai phụ giảm có thể nghĩ tới những bệnh lý sau, NGOẠI TRỪ:",
+                "options": ["Tiền sản giật.", "Bất đồng miễn dịch hệ Rh.", "Thai chậm phát triển trong tử cung.", "Mẹ bị bệnh thận.", "Cao huyết áp khi có thai."],
+                "answer": "Bất đồng miễn dịch hệ Rh.",
+                "explanation": "Sản xuất Estriol phụ thuộc vào sức khỏe của mẹ, thai và rau. Các tình trạng như tiền sản giật, thai chậm phát triển, bệnh thận của mẹ đều có thể làm giảm nồng độ Estriol. Bất đồng Rh thường không ảnh hưởng trực tiếp đến quá trình này."
+            },
+            {
+                "question": "Tiên lượng đối với thai kỳ nếu phải phẫu thuật cắt bỏ buồng trứng vào tuần thứ 9 của thai kỳ do u buồng trứng xoắn, trên u có chứa hoàng thể thai nghén, NGOẠI TRỪ:",
+                "options": ["Ra huyết.", "Cơn co tử cung.", "Sẩy thai tự nhiên.", "Không có thay đổi gì.", "Thai chết lưu."],
+                "answer": "Không có thay đổi gì.",
+                "explanation": "Vào tuần thứ 9, hoàng thể vẫn là nguồn cung cấp progesterone chính để duy trì thai. Việc cắt bỏ hoàng thể sẽ làm sụt giảm đột ngột progesterone, dẫn đến nguy cơ cao bị ra máu, co bóp tử cung và sẩy thai. Do đó, 'Không có thay đổi gì' là điều không thể xảy ra."
+            },
+            {
+                "question": "Thay đổi ở cổ tử cung khi có thai, NGOẠI TRỪ:",
+                "options": ["Khi có thai cổ tử cung mềm ra, mềm từ ngoài tới trung tâm.", "Trong những tuần đầu cổ tử cung như cái trụ bằng gỗ cuốn nhung.", "Cổ tử cung của người con rạ mềm sớm hơn của người con so.", "Khi đoạn dưới được thành lập, cổ tử cung thường quay về phía xương cùng, vì đoạn dưới phát triển nhiều ở mặt trước hơn là mặt sau.", "Cổ tử cung hé mở."],
+                "answer": "Cổ tử cung hé mở.",
+                "explanation": "Trong một thai kỳ bình thường ở người con so, cổ tử cung phải đóng kín để giữ thai. Hiện tượng hé mở là bất thường, có thể là dấu hiệu hở eo tử cung hoặc dọa sinh non."
+            },
+            {
+                "question": "Khi có thai tử cung thường lệch phải vì:",
+                "options": ["Do đại tràng Sigma đầy lệch tử cung.", "Do có thai trong tử cung làm lệch tử cung.", "Hiện tượng xoắn tử cung khi có thai thường xuyên xẩy ra.", "Do u buồng trứng.", "Do dính tử cung khi có thai."],
+                "answer": "Do đại tràng Sigma đầy lệch tử cung.",
+                "explanation": "Đại tràng sigma nằm ở bên trái của tiểu khung. Khi tử cung lớn lên, nó có xu hướng bị đại tràng sigma đẩy lệch sang bên phải một chút. Đây là một hiện tượng bình thường."
+            },
+            {
+                "question": "Hai nội tiết tố thay đổi nhiều khi người phụ nữ có thai là:",
+                "options": ["Insulin - Corticoit", "hCG - Corticoit", "hCG - Steroid", "insulin - Steroid", "Cortioit - Steroid"],
+                "answer": "hCG - Steroid",
+                "explanation": "hCG là hormone đặc trưng cho thai kỳ, tăng vọt trong giai đoạn đầu. Các hormone Steroid (chủ yếu là Estrogen và Progesterone) tăng liên tục trong suốt thai kỳ. Đây là hai nhóm nội tiết tố có sự thay đổi lớn và đặc trưng nhất."
+            },
+            {
+                "question": "Mỗi ngày lượng Progesteron được nhau thai tiết ra khoảng:",
+                "options": ["50mg", "100mg", "150mg", "250mg", "300mg"],
+                "answer": "250mg",
+                "explanation": "Vào giai đoạn cuối thai kỳ, bánh rau có thể sản xuất một lượng progesterone khổng lồ, lên tới khoảng 250mg mỗi ngày."
+            },
+            {
+                "question": "Tìm một tác dụng không phải của Progesteron:",
+                "options": ["Giảm trương lực cơ trơn", "Làm tuyến vú phát triển", "Giảm trương lực mạch máu", "Tăng thân nhiệt và dự trữ mỡ", "Giảm bài tiết Na+"],
+                "answer": "Giảm bài tiết Na+",
+                "explanation": "Progesterone thực tế có tác dụng cạnh tranh với Aldosteron tại ống thận, làm tăng thải Natri (Na+). Tuy nhiên, tác dụng này được bù trừ bởi sự gia tăng của hệ RAA (Renin-Angiotensin-Aldosterone)."
+            },
+            {
+                "question": "Lượng Estrogen trong thai kỳ mỗi ngày được bánh rau sản xuất ra ít nhất là:",
+                "options": ["130 - 140mg", "80 - 100mg", "60 - 80mg", "30 - 40mg", "10 - 20mg"],
+                "answer": "30 - 40mg",
+                "explanation": "Sản lượng Estrogen (chủ yếu là Estriol) cũng rất cao vào cuối thai kỳ, có thể đạt mức 30-40mg mỗi ngày."
+            },
+            {
+                "question": "Trong thai kỳ lượng Estrogen tăng cho đến lúc:",
+                "options": ["Thai 6 tháng", "Thai 7 tháng", "Thai 8 tháng", "Thai đủ tháng (9 tháng)", "Thai 5 tháng"],
+                "answer": "Thai đủ tháng (9 tháng)",
+                "explanation": "Nồng độ Estrogen tăng liên tục cùng với sự phát triển của thai và bánh rau, đạt mức cao nhất ngay trước khi chuyển dạ."
+            },
+            {
+                "question": "Hãy chỉ ra tác dụng nào dưới đây không phải của Estrogen:",
+                "options": ["Làm tăng trưởng và kiểm soát chức năng tử cung", "Làm biến đổi thành phần hoá học của tổ chức liên kết", "Gây hiện tượng giữ nước (ứ đọng) trong cơ thể", "Gây tình trạng tăng thở và giảm CO2 trong máu", "Có thể gây giảm bài biết Na+"],
+                "answer": "Gây tình trạng tăng thở và giảm CO2 trong máu",
+                "explanation": "Tác dụng kích thích trung tâm hô hấp gây tăng thở là của Progesterone, không phải của Estrogen. Estrogen có tác dụng làm tăng trưởng tử cung, giữ nước, làm mềm các mô liên kết."
+            },
+            {
+                "question": "Cortisol có tác dụng nào trong thai kỳ:",
+                "options": ["Làm cho tuyến vú phát triển", "Hạ canxi máu trong thai kỳ", "Đối kháng với insulin", "Làm tăng đường huyết, thay đổi hoạt động của kháng thể", "Ức chế Prolactin"],
+                "answer": "Làm tăng đường huyết, thay đổi hoạt động của kháng thể",
+                "explanation": "Nồng độ cortisol tăng trong thai kỳ, có tác dụng làm tăng đường huyết (đối kháng insulin) và điều hòa phản ứng miễn dịch của mẹ để cơ thể không đào thải thai nhi."
+            },
+            {
+                "question": "Trong thai kỳ hormon nào dưới đây mất đi:",
+                "options": ["Aldosteron", "F.S.H", "L.H", "Prolactin", "FSH và LH"],
+                "answer": "FSH và LH",
+                "explanation": "Nồng độ Estrogen và Progesterone rất cao trong thai kỳ sẽ ức chế ngược lên tuyến yên, làm cho nồng độ FSH và LH (các hormone hướng sinh dục) giảm xuống rất thấp, gần như không phát hiện được. Điều này ngăn cản sự rụng trứng trong khi mang thai."
+            },
+            {
+                "question": "Xác định yếu tố nào dưới đây không ảnh hưởng đến sự phát triển của tử cung trong khi mang thai:",
+                "options": ["Tăng sinh sợi cơ mới", "Tăng sinh mạch máu", "Tăng giữ nước ở cơ tử cung", "Sợi cơ tử cung phì đại", "Tăng khả năng co bóp của sợi cơ"],
+                "answer": "Tăng khả năng co bóp của sợi cơ",
+                "explanation": "Sự lớn lên của tử cung là do phì đại (tăng kích thước) các sợi cơ hiện có, tăng sinh các sợi cơ mới, tăng sinh mạch máu và giữ nước. Tăng khả năng co bóp là thay đổi về chức năng, không phải là yếu tố làm tử cung phát triển về kích thước."
+            },
+            {
+                "question": "Trong tháng thứ 4-5 của thai kỳ, cổ tử cung có độ dày khoảng:",
+                "options": ["1cm", "2cm", "2,5cm", "3cm", "1,5cm"],
+                "answer": "2,5cm",
+                "explanation": "Trong thai kỳ, cổ tử cung vẫn duy trì độ dài khoảng 2.5 - 3cm. Cổ tử cung ngắn lại là một dấu hiệu của dọa sinh non."
+            },
+            {
+                "question": "Buồng trứng của thai phụ trong lúc mang thai có sự thay đổi như thế nào:",
+                "options": ["Bình thường", "Nhỏ lại do không hoạt động", "To lên, phù, xung huyết", "To lên phù", "Phù, xung huyết"],
+                "answer": "To lên, phù, xung huyết",
+                "explanation": "Mặc dù chu kỳ buồng trứng bị ức chế, nhưng buồng trứng vẫn tăng kích thước nhẹ do phù nề và sung huyết, đặc biệt là buồng trứng chứa hoàng thể thai nghén trong giai đoạn đầu."
+            },
+            {
+                "question": "Cung lượng tim của thai phụ trong thai kỳ tăng không do nguyên nhân nào?",
+                "options": ["Nhu cầu oxy tăng", "Thể tích máu tăng", "Kích thước giường mao mạch tăng", "Nhịp tim tăng", "Huyết áp tĩnh mạch chi dưới tăng"],
+                "answer": "Kích thước giường mao mạch tăng",
+                "explanation": "Cung lượng tim tăng do nhu cầu oxy tăng, thể tích máu tăng và nhịp tim tăng. Kích thước giường mao mạch tăng (giãn mạch) thực tế làm giảm sức cản ngoại vi, là một yếu tố thuận lợi cho tim bơm máu đi chứ không phải nguyên nhân làm tăng cung lượng tim."
+            },
+            {
+                "question": "Trung bình lưu lượng máu qua thận người phụ nữ khi có thai là:",
+                "options": ["150ml/phút", "200ml/phút", "250ml/phút", "300ml/phút", "150ml/phút"],
+                "answer": "250ml/phút",
+                "explanation": "Lưu lượng máu qua thận tăng đáng kể trong thai kỳ để tăng cường chức năng lọc và đào thải chất thải."
+            },
+            {
+                "question": "Định lượng Steroid nào sau đây có thể cho biết tình trạng sức khoẻ của thai?",
+                "options": ["Pregnandiol", "Estradiol", "Estriol", "Estrone"],
+                "answer": "Estriol",
+                "explanation": "Estriol được gọi là hormone của 'đơn vị mẹ - rau - thai' vì quá trình sản xuất nó cần sự tham gia của cả ba. Do đó, nồng độ Estriol trong máu mẹ phản ánh khá chính xác sức khỏe của thai nhi và chức năng của bánh rau."
+            },
+            {
+                "question": "Loại estrogen tăng nhiều nhất trong máu người mẹ khi có thai là:",
+                "options": ["Estradiol", "Estriol", "Estrone", "Tăng đồng đều cả 3 loại trên"],
+                "answer": "Estriol",
+                "explanation": "Trong thai kỳ, Estriol (E3) chiếm tới 90% tổng lượng estrogen được sản xuất, tăng gấp hàng nghìn lần so với khi không mang thai."
+            },
+            {
+                "question": "Tất cả các câu sau đây về đoạn dưới tử cung đều đúng, NGOẠI TRỪ:",
+                "options": ["Chỉ bắt đầu được thành lập khi bắt đầu vào chuyển dạ", "Cuối giai doạn chuyển dạ, đoạn dưới dãn hoàn toàn và có thể dài đến 10cm", "Có thể co dãn một cách thụ động, giúp cho sự bình chỉnh của ngôi thai", "Là nơi dễ bị vỡ nhất trong vỡ tử cung không có sẹo mổ cũ"],
+                "answer": "Chỉ bắt đầu được thành lập khi bắt đầu vào chuyển dạ",
+                "explanation": "Đoạn dưới tử cung bắt đầu hình thành từ 3 tháng giữa của thai kỳ và hoàn thiện trong chuyển dạ. Nó không phải chỉ hình thành khi chuyển dạ bắt đầu."
+            }
+        ];
+
+
+        const questionsWrapper = document.getElementById('questions-wrapper');
+        const quizForm = document.getElementById('quiz-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const retryBtn = document.getElementById('retry-btn');
+        const resultsSummary = document.getElementById('results-summary');
+        const scoreText = document.getElementById('score-text');
+
+        function loadQuiz() {
+            let questionsHTML = '';
+            quizData.forEach((q, index) => {
+                let optionsHTML = '';
+                q.options.forEach(option => {
+                    const optionId = `q${index}_${option.replace(/[^a-zA-Z0-9]/g, '')}`;
+                    optionsHTML += `
+                        <label for="${optionId}" class="quiz-option flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer transition-colors duration-200">
+                            <input type="radio" id="${optionId}" name="question${index}" value="${option}">
+                            <span class="text-md">${option}</span>
+                        </label>
+                    `;
+                });
+
+                questionsHTML += `
+                    <div class="question-block" id="question-block-${index}">
+                        <p class="text-lg font-semibold mb-4">${index + 1}. ${q.question}</p>
+                        <div class="space-y-3">
+                            ${optionsHTML}
+                        </div>
+                        <div id="explanation-${index}" class="explanation hidden mt-4 p-4 bg-sky-50 border-l-4 border-sky-400 rounded-r-lg text-sky-800">
+                            <p><span class="font-bold">Đáp án đúng:</span> ${q.answer}</p>
+                            <p class="mt-2"><span class="font-bold">Giải thích:</span> ${q.explanation}</p>
+                        </div>
+                    </div>
+                `;
+            });
+            questionsWrapper.innerHTML = questionsHTML;
+        }
+
+        quizForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            let score = 0;
+            quizData.forEach((q, index) => {
+                const questionBlock = document.getElementById(`question-block-${index}`);
+                const allOptions = questionBlock.querySelectorAll('.quiz-option');
+                const userAnswerNode = document.querySelector(`input[name="question${index}"]:checked`);
+                
+                // Highlight correct answer for all questions
+                 allOptions.forEach(optLabel => {
+                    const optInput = optLabel.querySelector('input');
+                    if(optInput.value === q.answer) {
+                        optLabel.classList.add('correct');
+                    }
+                });
+
+                if (userAnswerNode) {
+                    const userAnswer = userAnswerNode.value;
+                    const correctAnswer = q.answer;
+                    
+                    const userLabel = userAnswerNode.parentElement;
+                    userLabel.classList.add('user-choice');
+
+                    if (userAnswer === correctAnswer) {
+                        score++;
+                    } else {
+                        userLabel.classList.add('incorrect');
+                    }
+                }
+                
+                // Show explanation for all questions
+                const explanationDiv = document.getElementById(`explanation-${index}`);
+                if (explanationDiv) {
+                    explanationDiv.classList.remove('hidden');
+                }
+            });
+            
+            // Disable all inputs
+            const allInputs = quizForm.querySelectorAll('input[type="radio"]');
+            allInputs.forEach(input => input.disabled = true);
+
+            // Show results
+            scoreText.textContent = `Bạn đã trả lời đúng ${score} trên ${quizData.length} câu.`;
+            resultsSummary.classList.remove('hidden');
+            submitBtn.classList.add('hidden');
+            retryBtn.classList.remove('hidden');
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        retryBtn.addEventListener('click', function() {
+            // Reset form
+            quizForm.reset();
+            
+            // Re-enable inputs
+            const allInputs = quizForm.querySelectorAll('input[type="radio"]');
+            allInputs.forEach(input => input.disabled = false);
+
+            // Clear result styles
+            const allStyledOptions = document.querySelectorAll('.quiz-option.correct, .quiz-option.incorrect, .quiz-option.user-choice');
+            allStyledOptions.forEach(opt => {
+                opt.classList.remove('correct', 'incorrect', 'user-choice');
+            });
+            
+            // Hide explanations
+            const allExplanations = document.querySelectorAll('.explanation');
+            allExplanations.forEach(exp => exp.classList.add('hidden'));
+
+            // Hide results and toggle buttons
+            resultsSummary.classList.add('hidden');
+            submitBtn.classList.remove('hidden');
+            retryBtn.classList.add('hidden');
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+
+        // Initial load
+        window.onload = loadQuiz;
+    </script>
+
+</body>
+</html>
+
